@@ -1,0 +1,159 @@
+# Arquitetura de Software Baseado em IA  
+## Tutor de Idiomas
+
+**Alunos:**  
+- Eric Miranda  
+- Gustavo Lorenzo  
+- Leonardo Kamei  
+- Vinícius Augusto  
+
+---
+
+## 1) Visão Geral (MVP)
+
+- **Frontend:**  
+  Svelte (SPA ou SvelteKit) com componente de chat, UI responsiva e acessível  
+  (WCAG 2.2 AA básica).
+
+- **Backend leve (opcional):**  
+  Endpoint `/api/chat` (serverless / SvelteKit endpoint) que atua como proxy para a chamada ao Gemini (proteção da chave de API).  
+  Pode ser substituído por chamada direta caso a plataforma suporte ambiente seguro (keyless/edge).
+
+- **IA:**  
+  Gemini API com *prompts estruturados* para:
+  - (a) conversação como tutor;
+  - (b) correções breves;
+  - (c) sugestões de vocabulário;
+  - (d) exercícios simples sob demanda.
+
+- **Materiais Abertos:**  
+  Consulta *on-demand* ao Portal de Dados Abertos (busca por palavras-chave e idioma) com exibição de links relevantes.
+
+---
+
+## 2) Figura da Arquitetura
+
+### Leitura da Figura
+
+1. O usuário envia mensagens pelo componente de chat (Svelte).
+2. A UI chama um endpoint leve que encaminha a solicitação ao Gemini.
+3. A resposta retorna com texto, correções e sugestões.
+4. A UI pode consultar o Portal de Dados Abertos por tópico/idioma e exibir os links ao usuário.
+
+---
+
+## 3) Etapas / Atividades (até a entrega)
+
+### 1. UI Svelte (Chat Básico)
+- Caixa de entrada
+- Histórico da sessão (localStorage)
+- Indicador “digitando…”
+- Acessibilidade básica
+
+### 2. Integração com Gemini (Prompting)
+- **Prompt de sistema:**
+  - Persona de tutor
+  - Idioma-alvo
+  - Nível (iniciante / intermediário / avançado)
+  - Regras para correções curtas e discretas
+
+- **Prompt de usuário:**
+  - Mensagem atual
+  - Contexto curto (últimas *N* trocas)
+
+- **Parâmetros:**
+  - Temperatura moderada
+  - Limites de tokens
+
+### 3. Correção & Vocabulário (Inline)
+- Formatação simples contendo:
+  - Trecho corrigido
+  - Breve explicação
+  - 1–2 alternativas (sinônimos ou expressões idiomáticas)
+
+### 4. Exercícios *On-Demand*
+- Comando do usuário (ex.: *“gerar exercício sobre passado simples”*)
+- Gemini retorna:
+  - 3–5 itens (lacuna ou múltipla escolha)
+  - Gabarito
+
+### 5. Materiais do Portal de Dados Abertos
+- Função `fetchOpenData(query, idioma)`:
+  - Consome o Portal via HTTP
+  - Retorna lista de links com título e descrição
+- Exibição em cartões
+- Filtro por nível e tópico (*client-side*)
+
+### 6. Segurança & Chaves
+- Chave do Gemini armazenada no servidor (variável de ambiente)
+- *Rate limit* básico no endpoint
+
+### 7. Qualidade Mínima
+- Tempo de resposta alvo: **≤ 3s (p95)** em rede normal
+- UI responsiva
+- Logs básicos no console e/ou endpoint
+
+---
+
+## 4) Técnicas / Algoritmos de IA (MVP)
+
+- **Gemini API** para:
+  - Conversação
+  - Correção
+  - Vocabulário
+  - Exercícios  
+  *(via prompting controlado)*
+
+- **Heurística de nível** aplicada no prompt:
+  - Complexidade lexical
+  - Estrutura das frases
+
+- **Sem uso de RAG ou embeddings nesta versão**
+  - Foco em respostas diretas
+  - Links do Portal de Dados Abertos (simples e rastreáveis)
+
+---
+
+## 5) Uso do Portal de Dados Abertos na Solução
+
+- **Onde entra:**  
+  Botão *“Materiais sugeridos”* → consulta HTTP ao Portal  
+  *(tema + idioma)* → exibição de links.
+
+- **Critérios:**
+  - Idioma correspondente ao selecionado
+  - Preferência por materiais com licença aberta explícita
+
+- **Alinhamento com requisitos:**
+  - Atende RF-14 e RF-23
+  - Transparência: exibição da fonte e data do material
+
+---
+
+## 6) Alinhamento aos Requisitos (Essenciais no MVP)
+
+### Requisitos Funcionais (RF)
+- RF-08 — Conversação tutor
+- RF-09 / RF-14 — Correção breve
+- RF-10 — Sugestão de vocabulário
+- RF-05 / RF-06 — Seleção de idioma e nível
+- RF-14 / RF-23 — Recomendações abertas
+
+### Requisitos Não Funcionais (RNF)
+- RNF-01 — Tempo de resposta ≤ 3s (simplificado)
+- RNF-06 — HTTPS / TLS
+- RNF-12 — UI responsiva
+- RNF-13 — Acessibilidade básica
+
+---
+
+## Conclusão
+
+Arquitetura direta e enxuta, adequada para entrega no prazo, combinando:
+
+- **Svelte** no frontend
+- **Gemini API** como motor de IA
+- **Único endpoint proxy**
+- **Integração simples com o Portal de Dados Abertos via links**
+
+A solução prioriza simplicidade, rastreabilidade e aderência aos requisitos essenciais do MVP.
